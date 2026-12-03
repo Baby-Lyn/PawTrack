@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitsune — Study & Task Tracker</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" id="foxMark"><!-- fox svg injected by app.js --></div>
+      <div class="brand-text">
+        <span class="brand-name">Kitsune</span>
+        <span class="brand-tag">study den</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn is-active" data-section="dashboard">
+        <svg viewBox="0 0 24 24" class="nav-icon"><path d="M3 13h8V3H3v10Zm10 8h8V11h-8v10ZM3 21h8v-6H3v6ZM13 3v6h8V3h-8Z" fill="currentColor"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-section="tasks">
+        <svg viewBox="0 0 24 24" class="nav-icon"><path d="M9 11.5l2 2 4-4M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Assignments</span>
+      </button>
+      <button class="nav-btn" data-section="timer">
+        <svg viewBox="0 0 24 24" class="nav-icon"><circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 9v4l3 2M9 2h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Focus Timer</span>
+      </button>
+      <button class="nav-btn" data-section="subjects">
+        <svg viewBox="0 0 24 24" class="nav-icon"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+        <span>Subjects</span>
+      </button>
+      <button class="nav-btn" data-section="notes">
+        <svg viewBox="0 0 24 24" class="nav-icon"><path d="M4 4h16v12H8l-4 4V4Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M7.5 8.5h9M7.5 12h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>Notes</span>
+      </button>
+    </nav>
+
+    <div class="streak-box" id="streakBox">
+      <div class="streak-flame">🔥</div>
+      <div>
+        <div class="streak-num" id="streakNum">0</div>
+        <div class="streak-label">day focus streak</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="view is-active" id="view-dashboard">
+      <header class="view-head">
+        <div>
+          <h1 id="greeting">Welcome back.</h1>
+          <p class="view-sub" id="dateLine"></p>
+        </div>
+        <button class="btn btn-primary" id="quickAddBtn">+ Add assignment</button>
+      </header>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-num" id="statDueToday">0</span>
+          <span class="stat-label">due today</span>
+        </div>
+        <div class="stat-card stat-card--warn">
+          <span class="stat-num" id="statOverdue">0</span>
+          <span class="stat-label">overdue</span>
+        </div>
+        <div class="stat-card stat-card--good">
+          <span class="stat-num" id="statDoneWeek">0</span>
+          <span class="stat-label">done this week</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="statFocusHours">0h</span>
+          <span class="stat-label">focus time logged</span>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Upcoming deadlines</h2>
+          </div>
+          <ul class="deadline-list" id="upcomingList"></ul>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Subject load</h2>
+          </div>
+          <ul class="subject-load" id="subjectLoad"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TASKS / ASSIGNMENTS -->
+    <section class="view" id="view-tasks">
+      <header class="view-head">
+        <div>
+          <h1>Assignments</h1>
+          <p class="view-sub">Everything you owe your professors, in one board.</p>
+        </div>
+        <button class="btn btn-primary" id="addTaskBtn">+ New assignment</button>
+      </header>
+
+      <div class="filters">
+        <select id="filterSubject"><option value="">All subjects</option></select>
+        <select id="filterPriority">
+          <option value="">All priorities</option>
+          <option value="high">High priority</option>
+          <option value="medium">Medium priority</option>
+          <option value="low">Low priority</option>
+        </select>
+        <input type="text" id="filterSearch" placeholder="Search assignments…">
+      </div>
+
+      <div class="board" id="board">
+        <div class="board-col" data-status="todo">
+          <div class="board-col-head"><span class="dot dot-todo"></span>To do <span class="count" id="countTodo">0</span></div>
+          <div class="board-col-body" id="col-todo"></div>
+        </div>
+        <div class="board-col" data-status="doing">
+          <div class="board-col-head"><span class="dot dot-doing"></span>In progress <span class="count" id="countDoing">0</span></div>
+          <div class="board-col-body" id="col-doing"></div>
+        </div>
+        <div class="board-col" data-status="done">
+          <div class="board-col-head"><span class="dot dot-done"></span>Done <span class="count" id="countDone">0</span></div>
+          <div class="board-col-body" id="col-done"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMER -->
+    <section class="view" id="view-timer">
+      <header class="view-head">
+        <div>
+          <h1>Focus timer</h1>
+          <p class="view-sub">Pomodoro-style sessions, logged automatically.</p>
+        </div>
+      </header>
+
+      <div class="timer-layout">
+        <div class="timer-card" id="timerCard">
+          <div class="timer-mode-switch">
+            <button class="mode-btn is-active" data-mode="focus">Focus</button>
+            <button class="mode-btn" data-mode="short">Short break</button>
+            <button class="mode-btn" data-mode="long">Long break</button>
+          </div>
+
+          <div class="timer-face">
+            <svg viewBox="0 0 200 200" class="timer-ring">
+              <circle cx="100" cy="100" r="90" class="ring-track"/>
+              <circle cx="100" cy="100" r="90" class="ring-progress" id="ringProgress"/>
+            </svg>
+            <div class="timer-time" id="timerDisplay">25:00</div>
+          </div>
+
+          <div class="timer-subject-row">
+            <label for="timerSubject">Studying</label>
+            <select id="timerSubject"><option value="">General focus</option></select>
+          </div>
+
+          <div class="timer-controls">
+            <button class="btn btn-ghost" id="timerReset">Reset</button>
+            <button class="btn btn-primary btn-lg" id="timerStart">Start</button>
+            <button class="btn btn-ghost" id="timerSkip">Skip</button>
+          </div>
+
+          <div class="timer-settings">
+            <label>Focus <input type="number" id="setFocus" min="5" max="90" value="25"> min</label>
+            <label>Short break <input type="number" id="setShort" min="1" max="30" value="5"> min</label>
+            <label>Long break <input type="number" id="setLong" min="5" max="60" value="15"> min</label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Today's sessions</h2>
+            <span class="muted" id="todayFocusTotal">0 min focused</span>
+          </div>
+          <ul class="session-list" id="sessionList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBJECTS -->
+    <section class="view" id="view-subjects">
+      <header class="view-head">
+        <div>
+          <h1>Subjects</h1>
+          <p class="view-sub">Organize your courses and see where your work is piling up.</p>
+        </div>
+        <button class="btn btn-primary" id="addSubjectBtn">+ New subject</button>
+      </header>
+
+      <div class="subject-grid" id="subjectGrid"></div>
+    </section>
+
+    <!-- NOTES -->
+    <section class="view" id="view-notes">
+      <header class="view-head">
+        <div>
+          <h1>Notes</h1>
+          <p class="view-sub">Quick notes, tagged by subject.</p>
+        </div>
+        <button class="btn btn-primary" id="addNoteBtn">+ New note</button>
+      </header>
+
+      <div class="notes-layout">
+        <div class="notes-sidebar">
+          <button class="chip chip-filter is-active" data-subject="">All notes</button>
+          <div id="noteSubjectChips"></div>
+        </div>
+        <div class="notes-grid" id="notesGrid"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== MODALS ===================== -->
+<div class="modal-backdrop" id="taskModalBackdrop">
+  <div class="modal">
+    <h2 id="taskModalTitle">New assignment</h2>
+    <form id="taskForm">
+      <input type="hidden" id="taskId">
+      <label>Title
+        <input type="text" id="taskTitle" required placeholder="e.g. Database normalization case study">
+      </label>
+      <div class="form-row">
+        <label>Subject
+          <select id="taskSubject"></select>
+        </label>
+        <label>Priority
+          <select id="taskPriority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Due date
+          <input type="date" id="taskDue">
+        </label>
+        <label>Status
+          <select id="taskStatus">
+            <option value="todo">To do</option>
+            <option value="doing">In progress</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+      </div>
+      <label>Notes
+        <textarea id="taskNotes" rows="3" placeholder="Requirements, links, reminders…"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="deleteTaskBtn" style="display:none;">Delete</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn btn-ghost" id="cancelTaskBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save assignment</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="subjectModalBackdrop">
+  <div class="modal modal-sm">
+    <h2>New subject</h2>
+    <form id="subjectForm">
+      <input type="hidden" id="subjectId">
+      <label>Subject name
+        <input type="text" id="subjectName" required placeholder="e.g. Data Structures & Algorithms">
+      </label>
+      <label>Color
+        <div class="color-picker" id="colorPicker"></div>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="deleteSubjectBtn" style="display:none;">Delete</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn btn-ghost" id="cancelSubjectBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save subject</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="noteModalBackdrop">
+  <div class="modal">
+    <h2 id="noteModalTitle">New note</h2>
+    <form id="noteForm">
+      <input type="hidden" id="noteId">
+      <label>Title
+        <input type="text" id="noteTitle" required placeholder="e.g. Big-O cheat sheet">
+      </label>
+      <label>Subject
+        <select id="noteSubject"><option value="">Unsorted</option></select>
+      </label>
+      <label>Content
+        <textarea id="noteBody" rows="8" placeholder="Write your note…"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="deleteNoteBtn" style="display:none;">Delete</button>
+        <div class="modal-actions-right">
+          <button type="button" class="btn btn-ghost" id="cancelNoteBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save note</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/subjects.js"></script>
+<script src="js/tasks.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
+
+
+
+
+
